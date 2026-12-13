@@ -217,3 +217,10 @@ python3 bin/agy-hud.py < examples/sample-payload.json
 Inspired by [jarrodwatts/claude-hud](https://github.com/jarrodwatts/claude-hud) and the [Catppuccin](https://catppuccin.com/) color palette.
 
 Released under the [MIT License](LICENSE).
+
+## Fork Additions
+
+This fork (`then4p/agy-hud`) includes the following upstream pull requests on top of `Kiterlin/agy-hud`:
+
+- [Kiterlin/agy-hud#2](https://github.com/Kiterlin/agy-hud/pull/2) — Estimated output token speed (`tok/s`) display (`display.showTokenSpeed`)
+- [Kiterlin/agy-hud#3](https://github.com/Kiterlin/agy-hud/pull/3) — Estimated session API cost display (`display.showCost`)
