@@ -170,6 +170,9 @@ def cmd_configure(args: argparse.Namespace) -> int:
     if args.show_cost is not None:
         cfg["display"]["showCost"] = args.show_cost
         changed = True
+    if args.show_speed is not None:
+        cfg["display"]["showTokenSpeed"] = args.show_speed
+        changed = True
 
     if changed:
         save_config(cfg, cfg_path)
@@ -288,6 +291,8 @@ def cmd_preview(args: argparse.Namespace) -> int:
             use_git_override=True,
             cost_override=CostEstimate(usd=1.42, estimated=True),
             use_cost_override=True,
+            token_speed_override=68.4,
+            use_speed_override=True,
         )
         for ln in lines:
             print(ln)
@@ -313,6 +318,8 @@ def cmd_doctor(_args: argparse.Namespace) -> int:
         use_git_override=True,
         cost_override=CostEstimate(usd=1.42, estimated=True),
         use_cost_override=True,
+        token_speed_override=68.4,
+        use_speed_override=True,
     )
     elapsed_ms = (time.perf_counter() - t0) * 1000.0
 
@@ -372,6 +379,8 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--no-separators", dest="show_separators", action="store_false", help="Hide divider before activity lines")
     p.add_argument("--show-cost", dest="show_cost", action="store_true", default=None, help="Show estimated session API cost")
     p.add_argument("--no-cost", dest="show_cost", action="store_false", help="Hide estimated session API cost")
+    p.add_argument("--show-speed", dest="show_speed", action="store_true", default=None, help="Show estimated output token speed (tok/s)")
+    p.add_argument("--no-speed", dest="show_speed", action="store_false", help="Hide estimated output token speed (tok/s)")
     return p
 
 
