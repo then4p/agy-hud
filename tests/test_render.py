@@ -177,6 +177,54 @@ class TestRender(unittest.TestCase):
         self.assertEqual(plain.count("68%"), 1)
         self.assertNotIn("94%", plain)
 
+    def test_1line_layout_wide_and_collapse(self) -> None:
+        cfg = copy.deepcopy(DEFAULT_CONFIG)
+        cfg["layout"] = "1line"
+        cfg["display"]["showSessionTitle"] = False
+        cfg["display"]["showTools"] = False
+
+        # Wide terminal: single line with right-aligned 5h + 7d quotas and flex padding
+        wide_lines = render_hud(
+            sample_payload(180),
+            cfg,
+            transcript_summary=TranscriptSummary(),
+            git_info_override=GitInfo(branch="main"),
+            use_git_override=True,
+        )
+        self.assertEqual(len(wide_lines), 1)
+        wide_plain = strip_ansi(wide_lines[0])
+        self.assertIn("5h", wide_plain)
+        self.assertIn("7d", wide_plain)
+        self.assertEqual(visible_width(wide_plain), 180 - 2 - 2)
+        self.assertIn("   ", wide_plain)
+
+        # Medium terminal: quotas collapse together onto a line below everything else
+        med_lines = render_hud(
+            sample_payload(120),
+            cfg,
+            transcript_summary=TranscriptSummary(),
+            git_info_override=GitInfo(branch="main"),
+            use_git_override=True,
+        )
+        self.assertGreaterEqual(len(med_lines), 2)
+        med_plain = [strip_ansi(ln) for ln in med_lines]
+        self.assertNotIn("5h", med_plain[0])
+        self.assertIn("5h", med_plain[-1])
+        self.assertIn("7d", med_plain[-1])
+        for ln in med_plain:
+            self.assertLessEqual(visible_width(ln), 118)
+
+        # Narrow terminal: never overflows
+        narrow_lines = render_hud(
+            sample_payload(44),
+            cfg,
+            transcript_summary=TranscriptSummary(),
+            git_info_override=GitInfo(branch="main"),
+            use_git_override=True,
+        )
+        for ln in narrow_lines:
+            self.assertLessEqual(visible_width(strip_ansi(ln)), 42)
+
 
 if __name__ == "__main__":
     unittest.main()

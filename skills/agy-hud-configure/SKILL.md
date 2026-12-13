@@ -30,6 +30,7 @@ the user already answered in their prompt):
 1. **Layout**:
    - `expanded` (Recommended) — Semantic multi-line HUD with vertically column-aligned progress bars on medium/narrow terminals.
    - `compact` — Single compact header line + optional activity lines.
+   - `1line` — Single line on wide terminals with 5h/7d quotas right-aligned; quotas slide left together as width shrinks and collapse below everything else together.
 2. **Preset**:
    - `full` (Recommended) — Model, effort, project/git, title, context bar + cache + total tokens, 5h/7d quotas, status badges, live tools & subagents.
    - `essential` — Model, effort, project/git, context bar, 5h/7d quotas, live tools & subagents (hides title, cache hit, cumulative tokens).

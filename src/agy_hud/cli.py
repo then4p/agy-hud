@@ -369,7 +369,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--preview", action="store_true", help="Render live ANSI previews across terminal widths")
     p.add_argument("--doctor", action="store_true", help="Check environment, settings wiring, and render health")
     p.add_argument("--preset", choices=VALID_PRESETS, help="Preset profile (full, essential, minimal)")
-    p.add_argument("--layout", choices=VALID_LAYOUTS, help="Layout mode (expanded, compact)")
+    p.add_argument("--layout", choices=VALID_LAYOUTS, help="Layout mode (expanded, compact, 1line)")
     p.add_argument("--theme", choices=VALID_THEMES, help="Color theme preset")
     p.add_argument("--language", choices=VALID_LANGUAGES, help="HUD label language")
     p.add_argument("--bar-style", choices=("block", "line", "dot"), help="Progress bar style")

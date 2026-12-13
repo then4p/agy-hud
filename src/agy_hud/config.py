@@ -104,7 +104,7 @@ PRESETS: dict[str, dict[str, Any]] = {
 
 DEFAULT_CONFIG: dict[str, Any] = {
     "preset": "full",
-    "layout": "expanded",        # "expanded" | "compact"
+    "layout": "expanded",        # "expanded" | "compact" | "1line"
     "language": "en",            # "en" | "zh-Hans" | "zh-Hant"
     "theme": "auto",             # "auto" | "catppuccin-latte" | "catppuccin-macchiato" | "tokyo-night" | "nord" | "gruvbox-dark" | "ansi"
     "pathLevels": 1,             # 1 | 2 | 3
@@ -114,7 +114,7 @@ DEFAULT_CONFIG: dict[str, Any] = {
 }
 
 VALID_PRESETS = tuple(PRESETS.keys())
-VALID_LAYOUTS = ("expanded", "compact")
+VALID_LAYOUTS = ("expanded", "compact", "1line")
 VALID_LANGUAGES = ("en", "zh-Hans", "zh-Hant")
 VALID_THEMES = (
     "auto",

@@ -40,7 +40,7 @@ python "<plugin_root>\bin\agy-hud.py" --install
 
 Useful optional flags during installation:
 - `--preset full|essential|minimal`
-- `--layout expanded|compact`
+- `--layout expanded|compact|1line`
 - `--theme auto|catppuccin-latte|catppuccin-macchiato|tokyo-night|nord|gruvbox-dark|ansi`
 - `--language en|zh-Hans|zh-Hant`
 - `--padding 0|1`

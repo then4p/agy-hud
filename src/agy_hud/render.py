@@ -782,6 +782,81 @@ def _build_telemetry_lines(
     return lines
 
 
+ONELINE_RIGHT_PADDING = 2
+ONELINE_MIN_GAP = 2
+
+
+def _build_oneline_header_lines(
+    *,
+    header_line: str,
+    ctx: dict[str, Any],
+    pools: list[QuotaPool],
+    display: dict[str, Any],
+    lang: str,
+    theme: Theme,
+    sep: str,
+    term_width: int,
+    max_w: int,
+    token_speed: float | None = None,
+) -> list[str]:
+    bar_w = adaptive_bar_width(term_width)
+    ctx_line = render_context_entry(ctx, display, lang, theme, bar_width=bar_w, token_speed=token_speed)
+    if ctx_line and visible_width(ctx_line) > max_w:
+        ctx_line = _pick_context_row(ctx, display, lang, theme, bar_w, 0, max_w, token_speed=token_speed)
+
+    info_lines = [ln for ln in (header_line, ctx_line) if ln]
+
+    active_entries: list[tuple[str, dict[str, Any]]] = []
+    if display.get("showQuota", True):
+        for pool in pools:
+            for lbl, item in ((pool.label_5h, pool.item_5h), (pool.label_7d, pool.item_7d)):
+                if item and item.get("remaining_fraction") is not None:
+                    active_entries.append((lbl, item))
+
+    quota_inline = ""
+    quota_collapsed: list[str] = []
+    if active_entries:
+        def _joined_quotas(bw: int, show_time: bool = True) -> str:
+            parts = [
+                render_quota_entry(lbl, item, display, lang, theme, bar_width=bw, show_time=show_time)
+                for lbl, item in active_entries
+            ]
+            return _join(parts, sep)
+
+        quota_inline = _joined_quotas(bar_w, show_time=True)
+        for bw, show_t in ((bar_w, True), (max(4, bar_w - 2), True), (0, True), (0, False)):
+            cand = _joined_quotas(bw, show_time=show_t)
+            if cand and visible_width(cand) <= max_w:
+                quota_collapsed = [cand]
+                break
+        if not quota_collapsed:
+            align_w = max(visible_width(lbl) for lbl, _ in active_entries)
+            for lbl, item in active_entries:
+                cands = [
+                    render_quota_entry(lbl, item, display, lang, theme, bar_width=bar_w, label_width=align_w, pct_pad=3, show_time=True),
+                    render_quota_entry(lbl, item, display, lang, theme, bar_width=max(4, bar_w - 2), label_width=align_w, pct_pad=3, show_time=True),
+                    render_quota_entry(lbl, item, display, lang, theme, bar_width=0, label_width=align_w, pct_pad=3, show_time=True),
+                    render_quota_entry(lbl, item, display, lang, theme, bar_width=0, label_width=align_w, pct_pad=3, show_time=False),
+                ]
+                chosen = next((r for r in cands if r and visible_width(r) <= max_w), cands[-1])
+                if chosen:
+                    quota_collapsed.append(chosen)
+
+    target_w = max(28, max_w - ONELINE_RIGHT_PADDING)
+    if quota_inline and info_lines:
+        left_single = _join(info_lines, sep)
+        gap = target_w - visible_width(left_single) - visible_width(quota_inline)
+        if gap >= ONELINE_MIN_GAP:
+            return [f"{left_single}{' ' * gap}{quota_inline}"]
+
+    if len(info_lines) == 2:
+        merged_info = _join(info_lines, sep)
+        if visible_width(merged_info) <= max_w:
+            info_lines = [merged_info]
+
+    return [*info_lines, *quota_collapsed]
+
+
 def render_hud(
     data: dict[str, Any],
     config: dict[str, Any],
@@ -945,6 +1020,35 @@ def render_hud(
         )
         if chosen_compact:
             header_lines.append(chosen_compact)
+    elif layout == "1line":
+        line1 = _build_header_line(
+            model_badge=model_badge,
+            dir_name=dir_name,
+            git_info=git_info,
+            state_badge=state_badge,
+            alert_badges=alert_badges,
+            vim_badge=vim_badge,
+            duration_badge=duration_badge,
+            cost_badge=cost_badge,
+            title_raw=title_raw,
+            custom_line=custom_line,
+            display=display,
+            theme=theme,
+            sep=sep,
+            max_w=max_w,
+        )
+        header_lines = _build_oneline_header_lines(
+            header_line=line1,
+            ctx=ctx,
+            pools=pools,
+            display=display,
+            lang=lang,
+            theme=theme,
+            sep=sep,
+            term_width=term_width,
+            max_w=max_w,
+            token_speed=token_speed,
+        )
     else:
         line1 = _build_header_line(
             model_badge=model_badge,

@@ -224,3 +224,4 @@ This fork (`then4p/agy-hud`) includes the following upstream pull requests on to
 
 - [Kiterlin/agy-hud#2](https://github.com/Kiterlin/agy-hud/pull/2) — Estimated output token speed (`tok/s`) display (`display.showTokenSpeed`)
 - [Kiterlin/agy-hud#3](https://github.com/Kiterlin/agy-hud/pull/3) — Estimated session API cost display (`display.showCost`)
+- `1line` layout mode (`layout: "1line"` / `--layout 1line`) — Single line on wide terminals with `5h`/`7d` quotas right-aligned, collapsing together below everything else on narrower screens
