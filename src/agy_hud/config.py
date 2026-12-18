@@ -108,6 +108,7 @@ DEFAULT_CONFIG: dict[str, Any] = {
     "language": "en",            # "en" | "zh-Hans" | "zh-Hant"
     "theme": "auto",             # "auto" | "catppuccin-latte" | "catppuccin-macchiato" | "tokyo-night" | "nord" | "gruvbox-dark" | "ansi"
     "pathLevels": 1,             # 1 | 2 | 3
+    "rightPadding": 2,           # Right-side margin (columns) for 1line right-aligned quotas
     "showSeparators": False,
     "display": copy.deepcopy(DEFAULT_DISPLAY),
     "colors": {},
@@ -193,6 +194,11 @@ def load_config(path: Path | None = None) -> dict[str, Any]:
         merged["pathLevels"] = max(1, min(3, levels))
     except (TypeError, ValueError):
         merged["pathLevels"] = 1
+
+    try:
+        merged["rightPadding"] = max(0, int(merged.get("rightPadding", 2)))
+    except (TypeError, ValueError):
+        merged["rightPadding"] = 2
 
     return merged
 

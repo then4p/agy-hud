@@ -797,6 +797,7 @@ def _build_oneline_header_lines(
     sep: str,
     term_width: int,
     max_w: int,
+    right_padding: int = ONELINE_RIGHT_PADDING,
     token_speed: float | None = None,
 ) -> list[str]:
     bar_w = adaptive_bar_width(term_width)
@@ -842,7 +843,7 @@ def _build_oneline_header_lines(
                 if chosen:
                     quota_collapsed.append(chosen)
 
-    target_w = max(28, max_w - ONELINE_RIGHT_PADDING)
+    target_w = max(28, max_w - max(0, right_padding))
     if quota_inline and info_lines:
         left_single = _join(info_lines, sep)
         gap = target_w - visible_width(left_single) - visible_width(quota_inline)
@@ -1037,6 +1038,10 @@ def render_hud(
             sep=sep,
             max_w=max_w,
         )
+        try:
+            right_padding = max(0, int(config.get("rightPadding", ONELINE_RIGHT_PADDING)))
+        except (TypeError, ValueError):
+            right_padding = ONELINE_RIGHT_PADDING
         header_lines = _build_oneline_header_lines(
             header_line=line1,
             ctx=ctx,
@@ -1047,6 +1052,7 @@ def render_hud(
             sep=sep,
             term_width=term_width,
             max_w=max_w,
+            right_padding=right_padding,
             token_speed=token_speed,
         )
     else:

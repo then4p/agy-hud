@@ -225,6 +225,19 @@ class TestRender(unittest.TestCase):
         for ln in narrow_lines:
             self.assertLessEqual(visible_width(strip_ansi(ln)), 42)
 
+        # Custom rightPadding shifts the right-aligned quota gauge left
+        padded_cfg = copy.deepcopy(cfg)
+        padded_cfg["rightPadding"] = 12
+        padded_lines = render_hud(
+            sample_payload(180),
+            padded_cfg,
+            transcript_summary=TranscriptSummary(),
+            git_info_override=GitInfo(branch="main"),
+            use_git_override=True,
+        )
+        self.assertEqual(len(padded_lines), 1)
+        self.assertEqual(visible_width(strip_ansi(padded_lines[0])), 180 - 2 - 12)
+
 
 if __name__ == "__main__":
     unittest.main()
